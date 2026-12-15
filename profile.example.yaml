@@ -1,0 +1,80 @@
+# Copy this file to profile.yaml and put your own details in it.
+# profile.yaml stays on your computer: .gitignore keeps it out of git.
+# Never put passwords, ID numbers or card numbers here; the tool refuses to load them.
+
+personal:
+  first_name: Jane
+  last_name: Doe
+  preferred_name: ""
+  email: jane.doe@example.com
+  phone: "555-010-0000"
+  phone_country_code: "+1"
+  phone_type: Mobile
+
+address:
+  line1: 123 Example Street
+  line2: ""
+  city: Springfield
+  state: California
+  state_code: CA
+  postal_code: "00000"
+  country: United States
+
+links:
+  linkedin: https://www.linkedin.com/in/your-handle
+  github: https://github.com/your-handle
+  portfolio: ""
+
+# Most recent first. Dates as YYYY-MM; use "present" for a job you're still in.
+work_history:
+  - company: Example Corp
+    title: Software Engineer
+    location: Remote
+    start: 2024-06
+    end: present
+    description: |
+      Built REST APIs in Java and Spring Boot. Shipped React front ends.
+  - company: Sample Labs
+    title: Software Engineering Intern
+    location: Springfield, CA
+    start: 2023-05
+    end: 2023-08
+
+education:
+  - school: Example University
+    degree: Master of Science
+    field: Computer Science
+    gpa: "3.8"
+    start: 2023-01
+    end: 2024-05
+  - school: Sample Institute of Technology
+    degree: Bachelor of Technology
+    field: Computer Science
+    gpa: "3.9"
+    start: 2018-08
+    end: 2022-05
+
+# Plain-fact questions you choose to pre-answer. Leave a line out to answer it yourself.
+# Work authorization, sponsorship, demographics, age, salary, signatures, terms and consent
+# are always left for you, whatever you put here.
+standard_answers:
+  how_did_you_hear: LinkedIn
+  previously_employed_here: "No"
+  relatives_at_company: "No"
+
+# Extra plain-fact answers: "match" is words (or a regular expression) from the question.
+custom_answers:
+  - match: "willing to relocate"
+    answer: "Yes"
+
+settings:
+  # Your Google Sheet job tracker (ID or full URL). Leave empty to use --csv instead.
+  sheet: ""
+  # Tabs to read; leave empty for the newest tab named like 2026-12-14.
+  tabs: []
+  # Folder with your tailored resumes, named like <Name>_Resume_<Company>_<Role>.pdf
+  resume_dir: ""
+  ollama_model: llama3.2:3b
+  ollama_url: http://localhost:11434
+  # "chrome" or "msedge" to use your installed browser instead of Playwright's Chromium.
+  browser_channel: ""

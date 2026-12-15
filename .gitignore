@@ -1,0 +1,24 @@
+# Your personal data and sessions: never commit these.
+profile.yaml
+profile*.yaml
+!profile.example.yaml
+postings*.csv
+!postings.example.csv
+browser-profiles/
+secrets/
+credentials*.json
+token*.json
+*.pdf
+*.docx
+*.doc
+resumes/
+logs/
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/

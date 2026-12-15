@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Example Co - Apply</title></head>
+<body>
+<section id="page1">
+  <h1>Apply: Software Engineer I</h1>
+  <h2>My Information</h2>
+  <label for="fn">First Name *</label><input id="fn" name="firstName" required>
+  <label for="ln">Last Name *</label><input id="ln" name="lastName" required>
+  <label>Email Address <input type="email" name="email" autocomplete="email" required></label>
+  <div><span>Phone Number</span><input type="tel" name="phone"></div>
+  <label for="ptype">Phone Device Type</label>
+  <select id="ptype" name="phoneType"><option value="">Select One</option><option>Landline</option><option>Mobile</option></select>
+  <label for="a1">Address Line 1</label><input id="a1" name="address1">
+  <label for="city">City</label><input id="city" name="city">
+  <label for="st">State</label>
+  <select id="st" name="state"><option value="">Select</option><option value="CA">California</option><option value="NY">New York</option><option value="TX">Texas</option></select>
+  <label for="zip">Postal Code</label><input id="zip" name="zip">
+  <label for="ctry">Country</label>
+  <select id="ctry" name="country"><option value="">Select</option><option>Canada</option><option>United States of America</option></select>
+  <label for="li">LinkedIn Profile</label><input id="li" name="linkedin" type="url">
+  <label for="hear">How did you hear about us?</label>
+  <select id="hear" name="source"><option value="">Select</option><option>Company website</option><option>LinkedIn</option><option>Referral</option></select>
+
+  <h2>Resume/CV</h2>
+  <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+
+  <h3>Work Experience 1</h3>
+  <label for="w1t">Job Title</label><input id="w1t" name="w1title">
+  <label for="w1c">Company</label><input id="w1c" name="w1company">
+  <label for="w1l">Location</label><input id="w1l" name="w1loc">
+  <label><input type="checkbox" name="w1current"> I currently work here</label>
+  <label for="w1s">From</label><input id="w1s" name="w1start" placeholder="MM/YYYY">
+  <label for="w1e">To</label><input id="w1e" name="w1end" placeholder="MM/YYYY">
+  <h3>Work Experience 2</h3>
+  <label for="w2t">Job Title</label><input id="w2t" name="w2title">
+  <label for="w2c">Company</label><input id="w2c" name="w2company">
+  <label><input type="checkbox" name="w2current"> I currently work here</label>
+  <label for="w2s">From</label><input id="w2s" name="w2start" placeholder="MM/YYYY">
+  <label for="w2e">To</label><input id="w2e" name="w2end" placeholder="MM/YYYY">
+
+  <h3>Education 1</h3>
+  <label for="e1s">School or University</label><input id="e1s" name="school">
+  <label for="e1d">Degree</label>
+  <select id="e1d" name="degree"><option value="">Select</option><option>Bachelor's Degree</option><option>Master's Degree</option><option>Doctorate</option></select>
+  <label for="e1f">Field of Study</label><input id="e1f" name="major">
+  <label for="e1g">Overall Result (GPA)</label><input id="e1g" name="gpa">
+
+  <h2>Application Questions</h2>
+  <fieldset><legend>Are you legally authorized to work in the United States? *</legend>
+    <label><input type="radio" name="auth" value="yes" required> Yes</label>
+    <label><input type="radio" name="auth" value="no"> No</label>
+  </fieldset>
+  <label for="spon">Will you now or in the future require visa sponsorship? *</label>
+  <select id="spon" name="sponsor" required><option value="">Select</option><option>Yes</option><option>No</option></select>
+  <label for="why">Why do you want to work at Example Co?</label><textarea id="why" name="why"></textarea>
+  <label for="sal">Desired salary</label><input id="sal" name="salary">
+
+  <h2>Voluntary Self-Identification</h2>
+  <label for="gen">Gender</label>
+  <select id="gen" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Decline</option></select>
+  <label><input type="checkbox" name="consent" required> I certify the information above is true and I agree to the terms</label>
+
+  <button type="button" id="next" onclick="document.getElementById('page1').hidden=true;document.getElementById('page2').hidden=false;">Next</button>
+  <input type="password" name="pw" hidden>
+</section>
+<section id="page2" hidden>
+  <h1>Review</h1>
+  <p>Please review your application.</p>
+  <button type="button" onclick="document.body.dataset.submitted='yes'">Submit Application</button>
+</section>
+</body></html>
