@@ -42,7 +42,7 @@ You need Python 3.10 or newer and Git.
 ### Windows
 
 ```powershell
-git clone https://github.com/YOUR-USERNAME/job-apply-helper.git
+git clone https://github.com/preetham-1601/job-apply-helper.git
 cd job-apply-helper
 py -m venv .venv
 .venv\Scripts\activate
@@ -57,7 +57,7 @@ Python from [python.org](https://www.python.org/downloads/): tick "Add python.ex
 ### Mac
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/job-apply-helper.git
+git clone https://github.com/preetham-1601/job-apply-helper.git
 cd job-apply-helper
 python3 -m venv .venv
 source .venv/bin/activate
