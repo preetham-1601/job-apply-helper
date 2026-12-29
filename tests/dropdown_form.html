@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Dropdowns</title>
+<style>ul{list-style:none;margin:0;padding:0;border:1px solid #888;height:100px;overflow-y:auto;width:260px;position:relative}
+li{height:20px;cursor:pointer}[data-automation-id=activeListContainer]{border:1px solid #888}</style></head><body>
+<h1>My Information</h1>
+
+<!-- Workday search-style dropdown: results only after Enter, choice shows as a pill -->
+<label for="src">How Did You Hear About Us?*</label>
+<div data-automation-id="multiSelectContainer"><ul id="pills" style="height:auto"></ul>
+  <input id="src" data-uxi-widget-type="selectinput" data-automation-id="searchBox" placeholder="Search"></div>
+
+<!-- Workday button listbox whose long list only draws the rows in view -->
+<label for="st">State</label>
+<button type="button" id="st" aria-haspopup="listbox">Select One</button>
+
+<!-- A menu with no ARIA at all -->
+<div class="f"><span id="cl">Country</span><div id="cn" tabindex="0" aria-labelledby="cl">Select one</div></div>
+
+<!-- Question only in the legend -->
+<fieldset><legend>Will you now or in the future require visa sponsorship?*</legend>
+  <button type="button" id="sp" aria-haspopup="listbox" aria-label="Select One Required">Select One</button></fieldset>
+
+<script>
+const $ = s => document.querySelector(s);
+const close = () => document.querySelectorAll('.pop').forEach(p => p.remove());
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+function pop() { close(); const d = document.createElement('div'); d.className = 'pop'; document.body.appendChild(d); return d; }
+
+$('#src').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = e.target.value.toLowerCase(), box = pop(); box.setAttribute('data-automation-id', 'activeListContainer');
+  ['LinkedIn Jobs', 'LinkedIn', 'Indeed'].filter(x => x.toLowerCase().includes(q)).forEach(t => {
+    const o = document.createElement('div'); o.setAttribute('data-automation-id', 'promptOption'); o.textContent = t;
+    o.onclick = () => { $('#pills').innerHTML = '<li data-automation-id="selectedItem">' + t + '</li>'; e.target.value = ''; close(); };
+    box.appendChild(o); });
+});
+
+const states = ['Alabama','Alaska','Arizona','Arkansas','American Samoa','Armed Forces','Guam','Colorado','Connecticut','Delaware',
+  'Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Ohio','Oregon','Utah','California'];
+function virtual(btn, items) {
+  const ul = document.createElement('ul'); ul.setAttribute('role', 'listbox');
+  const draw = () => { const first = Math.floor(ul.scrollTop / 20); ul.innerHTML = '';
+    const pad = h => { const p = document.createElement('div'); p.style.height = h + 'px'; ul.appendChild(p); };
+    pad(first * 20);
+    items.slice(first, first + 6).forEach(t => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = t;
+      li.onclick = () => { btn.textContent = t; close(); }; ul.appendChild(li); });
+    pad(Math.max(0, items.length - first - 6) * 20); };
+  pop().appendChild(ul); draw(); ul.addEventListener('scroll', draw);
+}
+$('#st').onclick = () => virtual($('#st'), states);
+$('#cn').onclick = () => virtual($('#cn'), ['Canada', 'India', 'United States']);
+$('#sp').onclick = () => virtual($('#sp'), ['Yes', 'No']);
+</script></body></html>

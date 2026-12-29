@@ -55,8 +55,7 @@ education:
     end: 2022-05
 
 # Plain-fact questions you choose to pre-answer. Leave a line out to answer it yourself.
-# Work authorization, sponsorship, demographics, age, salary, signatures, terms and consent
-# are always left for you, whatever you put here.
+# Demographics, age, signatures, terms and consent are always left for you, whatever you put here.
 standard_answers:
   how_did_you_hear: LinkedIn
   previously_employed_here: "No"
@@ -67,13 +66,24 @@ custom_answers:
   - match: "willing to relocate"
     answer: "Yes"
 
+# Optional, off until you fill it in. These answer questions that are otherwise left for you,
+# only when the wording is clear. A wrong answer here goes on a real application, so check them.
+# saved_answers:
+#   authorized_us: "Yes"           # authorized to work in the United States
+#   sponsorship_future: "No"       # will you need visa sponsorship in the future
+#   visa_expires: ""               # YYYY-MM-DD, if a form asks
+#   salary_floor: 100000           # desired salary when the posting names no range
+#   relocate: "Yes"
+#   onsite: "Yes"                  # required office days
+#   start_within_weeks: 4
+
 settings:
   # Your Google Sheet job tracker (ID or full URL). Leave empty to use --csv instead.
   sheet: ""
   # Tabs to read; leave empty for the newest tab named like 2026-12-14.
   tabs: []
   # Folder with your tailored resumes, named like <Name>_Resume_<Company>_<Role>.pdf
-  resume_dir: ""
+  resume_dir: "resumes"
   ollama_model: llama3.2:3b
   ollama_url: http://localhost:11434
   # "chrome" or "msedge" to use your installed browser instead of Playwright's Chromium.

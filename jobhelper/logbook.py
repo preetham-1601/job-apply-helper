@@ -25,6 +25,14 @@ class PostingRecord:
         self.stop_reason = ""
         self.reached_review = False
         self.page = None
+        self.gone = False  # the posting is closed or the site refused us; its window isn't needed
+        self.closed = False  # taken down for good
+        self.waiting = False  # paused for your sign-in
+
+    def unavailable(self, reason: str, closed: bool = False) -> None:
+        self.gone = True
+        self.closed = closed
+        self.stop(reason)
 
     def new_page(self, n: int, url: str, heading: str) -> None:
         self.lines.append(f"\n### Page {n}: {heading or ''}\n{url}\n")
@@ -58,6 +66,12 @@ class PostingRecord:
     def status(self) -> str:
         if self.dry_run:
             return "Dry run checked"
+        if self.closed:
+            return "Closed - posting removed"  # the wording your tracker already uses; never picked up again
+        if self.gone:
+            return "Not filled, needs you"
+        if "asks you to sign in" in self.stop_reason:
+            return "Needs sign-in"
         if self.reached_review:
             return "Filled, waiting for your review"
         if self.filled_items:

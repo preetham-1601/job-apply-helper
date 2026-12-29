@@ -1,0 +1,35 @@
+# Optional. Copy to resume_facts.yaml and put in the text of your own resume(s).
+# The helper builds a resume for a posting that has none, using only what is written here.
+name: Jane Doe
+contact: jane.doe@example.com • 555-010-0000 • Springfield, CA
+
+# One entry per summary you've written. The best fit for each posting is picked.
+variants:
+  - from: Backend_Engineer        # what this version was written for
+    summary: Software Engineer with 2+ years building REST APIs and microservices in Java and Python.
+    skills:
+      - name: Languages
+        items: [Java, Python, SQL]
+      - name: Backend
+        items: [Spring Boot, REST APIs, PostgreSQL, Docker]
+  - from: Full_Stack_Developer
+    summary: Full stack Software Engineer with 2+ years building React front ends and Java back ends.
+    skills:
+      - name: Languages
+        items: [TypeScript, Java]
+      - name: Frontend
+        items: [React, HTML, CSS]
+
+# Printed as written, the same on every resume.
+sections:
+  - title: PROFESSIONAL EXPERIENCE
+    entries:
+      - head: Software Engineer | Example Corp, Remote | Jun 2024 - Present
+        lines: []
+        bullets:
+          - Built REST APIs in Java and Spring Boot.
+  - title: EDUCATION
+    entries:
+      - head: Master of Science, Computer Science | Example University | Jan 2023 - May 2024
+        lines: []
+        bullets: []

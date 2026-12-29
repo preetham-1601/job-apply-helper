@@ -81,7 +81,8 @@ GENERAL_RULES: list[tuple[str, str]] = [
     ("personal.last_name", r"\b(last|family|sur) ?name\b|\blname\b|lastname|surname"),
     ("personal.full_name", r"^(your |full |legal |candidate )?(full )?name( required)?$|\bfull (legal )?name\b"),
     ("personal.email", r"e ?mail"),
-    ("personal.phone_country_code", r"country (phone )?code|phone country|dial(ing)? code|country calling"),
+    ("personal.phone_country_code", r"country (phone )?code|phone country|phone code|dial(ing)? code|country calling"),
+    ("personal.phone_extension", r"extension|\bext\b"),
     ("personal.phone_type", r"phone (device )?type|type of phone|device type"),
     ("personal.phone", r"phone|mobile|cell\b|telephone|contact number"),
     ("address.line2", r"address (line )?2|\bapt\b|apartment|suite|unit\b"),
@@ -120,7 +121,7 @@ EDU_RULES: list[tuple[str, str]] = [
 # Strongly named fields that identify a work or education entry even without a heading.
 STRONG_RULES: list[tuple[str, str]] = [
     ("edu.school", r"\b(school|university|college)( name)?\b"),
-    ("edu.field", r"field of study|\bmajor\b"),
+    ("edu.field", r"field of study|\bmajor\b|\bdiscipline\b"),
     ("edu.degree", r"^degree|degree (type|earned|level)"),
     ("edu.gpa", r"\bgpa\b"),
     ("work.company", r"(current|most recent|previous) (company|employer)|employer name"),
@@ -180,6 +181,12 @@ def rule_key(f: dict, profile: Profile) -> str | None:
     text = norm(field_text(f))
     label = norm(f.get("label") or f.get("aria") or "")
     kind = section_kind(f.get("section") or "")
+
+    # A question that mentions your degree may be asking for its GPA or year, not its name.
+    if re.search(r"\bgpa\b", label):
+        return "edu.gpa"
+    if re.search(r"\byear\b.*\bgraduat|graduation year|end date year", label):
+        return "edu.end"
 
     if kind == "work":
         for key, rx in _WORK:
@@ -296,6 +303,30 @@ def date_alternates(raw: str, f: dict) -> list[str]:
 PLACEHOLDER_OPTION = re.compile(r"^(select|select one|select an option|choose|choose one|please select|none selected|\-+)?$")
 
 
+SCHOOL_NAME = re.compile(r"\b(university|college|institute of)\b")
+_FILLER_WORDS = {"university", "college", "institute", "school", "of", "the", "at", "in", "and", "degree", "a", "s"}
+
+
+def core_words(text: str) -> set[str]:
+    """The words that tell one answer from another."""
+    return set(norm(text).split()) - _FILLER_WORDS
+
+
+def plausible(wanted: list[str], option: str) -> bool:
+    """A check on the local model's pick: it must share the substance of your answer, or it's a guess."""
+    o = core_words(option)
+    for w in wanted:
+        words = core_words(w)
+        if not o or not words:
+            continue
+        if SCHOOL_NAME.search(norm(w)):
+            if words == o:
+                return True
+        elif words <= o or o <= words:
+            return True
+    return False
+
+
 def choose_option(wanted: list[str], options: list[str]) -> int | None:
     """Pick the option that means the same as one of the wanted values. None if unsure."""
     if not wanted or not options:
@@ -303,6 +334,9 @@ def choose_option(wanted: list[str], options: list[str]) -> int | None:
     wn = [norm(w) for w in wanted if norm(w)]
     if not wn:
         return None
+    if SCHOOL_NAME.search(wn[0]):  # a university name without the campus is a different school
+        same = [i for i, o in enumerate(options) if core_words(o) == core_words(wn[0])]
+        return same[0] if len(same) == 1 else None
     scores: list[float] = []
     for opt in options:
         o = norm(opt)

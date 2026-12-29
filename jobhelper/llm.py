@@ -32,6 +32,7 @@ class OllamaMapper:
         self.model = model
         self.timeout = timeout
         self._cache: dict[str, object] = {}
+        self.failures = 0  # in a row
 
     # -- plumbing
     def _post(self, path: str, payload: dict) -> dict:
@@ -55,6 +56,7 @@ class OllamaMapper:
             return None
 
     def available(self) -> bool:
+        self.failures = 0
         models = self.installed_models()
         if not models:
             return False
@@ -62,6 +64,9 @@ class OllamaMapper:
         return any(m == want or m == self.model for m in models)
 
     def _chat_json(self, system: str, user: str) -> dict:
+        if self.failures >= 3:
+            raise TimeoutError("the model stopped answering; rules only for now")
+        self.failures += 1
         data = self._post("/api/chat", {
             "model": self.model,
             "stream": False,
@@ -69,6 +74,7 @@ class OllamaMapper:
             "options": {"temperature": 0},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         })
+        self.failures = 0
         content = (data.get("message") or {}).get("content") or "{}"
         try:
             out = json.loads(content)

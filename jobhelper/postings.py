@@ -17,6 +17,7 @@ COLUMN_ALIASES = {
     "cover_letter": ["cover letter path", "cover letter", "cover_letter"],
     "status": ["status", "application status"],
     "site": ["site", "login site", "browser profile"],
+    "notes": ["notes", "note", "comments"],
 }
 
 DONE_STATUS = re.compile(r"\b(applied|submitted|rejected|interview|offer|closed|skip|withdrawn|filled, waiting)")
@@ -35,10 +36,18 @@ class Posting:
     tab: str = ""
     warnings: list[str] = field(default_factory=list)
     resume_warning: str = ""
+    resume_url: str = ""  # a Google Doc, fetched when the sheet is connected
+    notes: str = ""  # what the tracker says about the posting; used to tailor a resume
+    pay: str = ""  # the posting's midpoint, "hourly", or unknown
+    keywords: str = ""  # what a resume made for it matched, and what it lacks
 
     @property
     def name(self) -> str:
         return f"{self.company} - {self.role}"
+
+
+def safe_name(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_")[:60]
 
 
 def site_of(link: str) -> str:
@@ -144,8 +153,11 @@ def rows_to_postings(rows: list[list[str]], base_dir: Path, resume_dir: Path | N
         if not include_done and "not applied" not in s and DONE_STATUS.search(s):
             continue
         p = Posting(company=company, role=cell(row, "role").strip(), link=link, status=status,
-                    site=(cell(row, "site").strip().lower() or site_of(link)), row=offset, tab=tab)
+                    site=(cell(row, "site").strip().lower() or site_of(link)), row=offset, tab=tab,
+                    notes=cell(row, "notes"))
 
+        if cell(row, "resume").strip().startswith("https://docs.google.com/document/"):
+            p.resume_url = cell(row, "resume").strip()
         explicit = _local_path(cell(row, "resume"), base_dir)
         if explicit:
             if explicit.exists():

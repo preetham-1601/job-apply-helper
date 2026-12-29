@@ -1,10 +1,11 @@
 """Turn the fields found on a page into a plan: what to fill, what to upload, what to leave for you."""
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-from . import matcher
+from . import matcher, saved
 from .profile import Profile
 
 
@@ -37,6 +38,14 @@ def _question(f: dict) -> str:
     return " ".join(x for x in (f.get("label"), f.get("groupLabel"), f.get("aria")) if x)
 
 
+OPEN_QUESTION = re.compile(r"^\s*(why|what|how|describe|tell|explain|share|please (describe|tell|explain|share))\b", re.I)
+
+
+def _open_question(kind: str, question: str) -> bool:
+    """A free-text question wants your words; a profile value must never land in it."""
+    return kind in ("text", "textarea") and (kind == "textarea" or len(question) > 80 or bool(OPEN_QUESTION.match(question)))
+
+
 def plan_page(fields: list[dict], profile: Profile, posting, mapper=None,
               opts: PlanOptions | None = None, state: dict | None = None) -> list[Decision]:
     """posting needs .resume (Path|None), .cover_letter, .resume_warning.
@@ -53,6 +62,15 @@ def plan_page(fields: list[dict], profile: Profile, posting, mapper=None,
 
         if kind == "password":
             out.append(Decision(f, "leave", reason="password box: sign in yourself", yours=True))
+            continue
+
+        # 0. Questions you have given a standing answer to.
+        mine = saved.answer(f, profile, posting)
+        if mine is not None:
+            if f.get("value") and not opts.overwrite and kind != "radio":
+                out.append(Decision(f, "skip", reason="already filled"))
+            else:
+                out.append(_decide_value(f, None, 0, str(mine), [str(mine)], saved.HOW))
             continue
 
         # 1. Questions that are yours alone. Checked on the question, its group and its heading.
@@ -101,9 +119,17 @@ def plan_page(fields: list[dict], profile: Profile, posting, mapper=None,
             if custom is not None:
                 out.append(_decide_value(f, None, 0, custom, [custom], "your custom answer"))
                 continue
-        if not key and mapper is not None and kind in ("text", "select", "radio", "combobox", "listbox", "textarea"):
+        # An unlabelled dropdown could be asking anything, so the model isn't allowed to guess at it.
+        unlabelled = kind in ("select", "combobox", "listbox") and not question.strip()
+        if not key and not unlabelled and not _open_question(kind, question) and mapper is not None and kind in ("text", "select", "radio", "combobox", "listbox", "textarea"):
             key = mapper.map_field(f, profile.keys())
             how = "local model"
+            # a list of choices never asks for your name or contact details
+            if key and kind in ("select", "combobox", "listbox", "radio") and key.split(".")[0] in ("first_name", "last_name", "email", "phone", "full_name", "personal"):
+                key = None
+            # your saved yes/no and "where did you hear" answers go only where a rule or your own words match
+            if key and key.split(".")[-1] in ("how_did_you_hear", "previously_employed_here", "relatives_at_company"):
+                key = None
             if key and matcher.sensitive_reason(question):  # belt and braces
                 key = None
 
@@ -154,6 +180,8 @@ def _entry_index(f: dict, key: str, seen: dict) -> int:
     group = key.split(".", 1)[0]
     if group not in ("work", "edu"):
         return 0
+    if re.search(r"most recent|highest", f.get("label") or "", re.I):
+        return 0  # your history lists the most recent first
     from_heading = matcher.section_index(f.get("section") or "")
     part = matcher.date_part(" ".join(x for x in (f.get("label"), f.get("aria"), f.get("name")) if x)) or ""
     counter = (key, part)

@@ -1,11 +1,12 @@
 """Read postings from your Google Sheet job tracker and write the result back to each row.
 
 Uses your own Google OAuth client (see README: "Google Sheet setup"). The client file and
-the saved token live in secrets/, which .gitignore keeps out of git. Only the spreadsheets
-scope is requested, so the token can read and edit spreadsheets and nothing else.
+the saved token live in secrets/, which .gitignore keeps out of git. The token can read and edit
+your spreadsheets and read (not change) your Drive files, which is how resume Docs are downloaded.
 
 What it writes back, on real runs only (never on --dry-run):
-- Status: "Filled, waiting for your review", "Partly filled, needs you" or "Not filled, needs you".
+- Status: "Filled, waiting for your review", "Partly filled, needs you", "Not filled, needs you",
+  "Needs sign-in" or "Closed - posting removed".
   It only changes a status that is empty, says "not applied", or was written by this tool.
   It never writes "Applied": you set that after you submit.
 - Last update: today's date.
@@ -19,8 +20,10 @@ from pathlib import Path
 
 from .postings import Posting, find_header, rows_to_postings
 
-SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
-HELPER_STATUSES = ("filled, waiting for your review", "partly filled, needs you", "not filled, needs you")
+SCOPES = ["https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.readonly"]  # to download the resume Docs your rows link
+HELPER_STATUSES = ("filled, waiting for your review", "partly filled, needs you", "not filled, needs you",
+                   "needs sign-in", "closed - posting removed")
 NOTE_RE = re.compile(r"\s*\|?\s*Helper \d{4}-\d{2}-\d{2}: [^|]*$")
 DATE_TAB = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -30,12 +33,21 @@ def sheet_id(value: str) -> str:
     return m.group(1) if m else (value or "").strip()
 
 
-def connect(secrets_dir: Path):
+def connect(secrets_dir: Path, interactive: bool = True):
     """Open an authorised gspread client. The first time, a browser window asks you to allow access."""
     import gspread
 
     creds = secrets_dir / "google-credentials.json"
     token = secrets_dir / "google-token.json"
+    if not interactive:  # a background run never opens a consent page
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+
+        saved = Credentials.from_authorized_user_file(str(token), SCOPES)
+        if not saved.valid:
+            saved.refresh(Request())
+            token.write_text(saved.to_json())
+        return gspread.authorize(saved)
     if not creds.exists():
         raise FileNotFoundError(
             f"{creds} not found. Follow 'Google Sheet setup' in the README to create your own OAuth client "

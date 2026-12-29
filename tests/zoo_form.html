@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Widget zoo</title>
+<style>body{font-family:sans-serif;margin:20px} .field{margin:14px 0} .pop{border:1px solid #888;background:#fff;padding:4px;position:absolute;z-index:9}
+.pop div{padding:4px;cursor:pointer} .pill{background:#def;padding:2px 6px;margin-left:4px} button.sel{background:#cdf}</style></head>
+<body>
+<h1>Widget zoo</h1>
+<!-- navigation menu already on screen: must never be mistaken for dropdown options -->
+<ul role="menu"><li role="menuitem">Home</li><li role="menuitem">Jobs</li></ul>
+
+<h2>My Information</h2>
+
+<!-- 1. Workday-style hierarchical multiselect: categories expand, leaves become pills, list stays open -->
+<div class="field" id="hear-wrap">
+  <label id="hear-l">How Did You Hear About Us?<span>*</span></label>
+  <div id="hear" role="button" aria-haspopup="listbox" aria-labelledby="hear-l" tabindex="0" style="border:1px solid #555;min-width:260px;min-height:24px">
+    <span id="hear-pills"></span><span id="hear-ph">Select One</span></div>
+</div>
+
+<!-- 2. react-select style: searchable combobox, popup in a portal, chosen value shown beside the input -->
+<div class="field">
+  <label for="st-in">State</label>
+  <div id="st-box" style="border:1px solid #555;min-width:260px;display:flex">
+    <div id="st-val"></div>
+    <input id="st-in" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off">
+  </div>
+</div>
+
+<!-- 3. native select -->
+<div class="field"><label for="cty">Country</label>
+  <select id="cty"><option value="">Select</option><option value="us">United States</option><option value="ca">Canada</option></select></div>
+
+<!-- 4. Yes/No buttons (Ashby style): employed here before = profile answer; authorization = never answered -->
+<div class="field"><div id="prev"><span>Have you ever been employed by Example Co?</span>
+  <button type="button" class="yn">Yes</button><button type="button" class="yn">No</button></div></div>
+<div class="field"><div id="auth"><span>Are you legally authorized to work in the United States?</span>
+  <button type="button" class="yn">Yes</button><button type="button" class="yn">No</button></div></div>
+
+<!-- 5. ARIA radio group (no real inputs) -->
+<div class="field"><div role="radiogroup" aria-label="Do you have a relative who works at Example Co?">
+  <div role="radio" aria-checked="false" tabindex="0" class="rr">Yes</div>
+  <div role="radio" aria-checked="false" tabindex="0" class="rr">No</div></div></div>
+
+<!-- 6. Date box that only accepts real key presses (a script-set value is thrown away) -->
+<h3>Work Experience 1</h3>
+<div class="field"><label for="from">From (MM/YYYY)</label><input id="from" placeholder="MM/YYYY" autocomplete="off"></div>
+
+<h3>Contact</h3>
+<!-- 7. Input inside an open shadow root (SmartRecruiters style) -->
+<sr-field></sr-field>
+
+<h3>Documents</h3>
+<!-- 8. Hidden file input behind an upload button -->
+<div class="field"><label for="resume">Resume/CV</label><button type="button">Select files</button>
+  <input id="resume" type="file" style="display:none"></div>
+
+<h3>Preferences</h3>
+<!-- 9. Broken dropdown: lists options but never takes the click. The helper must say so, not claim success. -->
+<div class="field"><label id="pl">City</label>
+  <div id="loc" role="button" aria-haspopup="listbox" aria-labelledby="pl" tabindex="0" style="border:1px solid #555;min-width:260px">Select One</div></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+function closePops() { document.querySelectorAll('.pop').forEach(p => p.remove()); }
+
+// 1. hierarchical multiselect
+const tree = {"Job Board": ["Indeed", "Glassdoor"], "Social Media": ["LinkedIn", "Twitter"], "Referral": null};
+const hear = $('#hear'); hear.setAttribute('aria-expanded', 'false');
+function showTop() {
+  closePops();
+  const pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('data-automation-id', 'activeListContainer');
+  const r = hear.getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = (r.bottom + scrollY) + 'px';
+  for (const [cat, kids] of Object.entries(tree)) {
+    const d = document.createElement('div'); d.setAttribute('data-automation-id', 'promptOption'); d.textContent = cat;
+    if (kids) { d.setAttribute('aria-expanded', 'false'); d.onclick = e => { e.stopPropagation(); showKids(cat, kids); }; }
+    else d.onclick = e => { e.stopPropagation(); pick(cat); };
+    pop.appendChild(d);
+  }
+  document.body.appendChild(pop);
+}
+function showKids(cat, kids) {
+  closePops();
+  const pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('data-automation-id', 'activeListContainer');
+  const r = hear.getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = (r.bottom + scrollY) + 'px';
+  for (const k of kids) { const d = document.createElement('div'); d.setAttribute('data-automation-id', 'promptLeafNode'); d.textContent = k;
+    d.onclick = e => { e.stopPropagation(); pick(k); }; pop.appendChild(d); }
+  document.body.appendChild(pop);
+}
+function pick(v) { $('#hear-ph').style.display = 'none'; const s = document.createElement('span'); s.className = 'pill'; s.textContent = v; $('#hear-pills').appendChild(s); }
+hear.addEventListener('click', showTop);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePops(); });
+
+// 2. react-select style
+const states = ["Alabama", "California", "Texas"];
+const stIn = $('#st-in');
+function stOpen() {
+  closePops();
+  const q = stIn.value.toLowerCase();
+  const pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'listbox');
+  const r = $('#st-box').getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = (r.bottom + scrollY) + 'px';
+  states.filter(s => s.toLowerCase().includes(q)).forEach((s, i) => {
+    const d = document.createElement('div'); d.setAttribute('role', 'option'); d.id = 'react-select-st-option-' + i; d.textContent = s;
+    d.onclick = () => { $('#st-val').textContent = s; stIn.value = ''; closePops(); }; pop.appendChild(d); });
+  document.body.appendChild(pop);
+}
+stIn.addEventListener('focus', stOpen); stIn.addEventListener('click', stOpen); stIn.addEventListener('input', stOpen);
+
+// 4. yes/no buttons: toggle a 'sel' class
+document.querySelectorAll('button.yn').forEach(b => b.onclick = () => {
+  b.parentElement.querySelectorAll('button.yn').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+  b.classList.add('sel'); b.setAttribute('aria-pressed', 'true'); });
+// 5. aria radios
+document.querySelectorAll('.rr').forEach(r => r.onclick = () => {
+  r.parentElement.querySelectorAll('.rr').forEach(x => x.setAttribute('aria-checked', 'false')); r.setAttribute('aria-checked', 'true'); });
+
+// 6. key-press-only date box
+(() => { const el = $('#from'); let v = '';
+  el.addEventListener('keydown', e => { if (e.key.length === 1 && /\d|\//.test(e.key)) { v += e.key; e.preventDefault(); el.value = v; } });
+  el.addEventListener('input', () => { el.value = v; }); })();
+
+// 7. shadow DOM field
+customElements.define('sr-field', class extends HTMLElement { constructor() { super(); const r = this.attachShadow({mode: 'open'});
+  r.innerHTML = '<div><label>Email<input type="email" name="email"></label></div>'; } });
+
+// 9. broken dropdown
+$('#loc').addEventListener('click', () => { closePops(); const pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'listbox');
+  ['Springfield', 'Boston'].forEach(t => { const d = document.createElement('div'); d.setAttribute('role', 'option'); d.textContent = t; d.onclick = () => closePops(); pop.appendChild(d); });
+  const r = $('#loc').getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = (r.bottom + scrollY) + 'px'; document.body.appendChild(pop); });
+</script>
+</body></html>

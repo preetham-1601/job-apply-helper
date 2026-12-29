@@ -1,24 +1,29 @@
-# Your personal data and sessions: never commit these.
-profile.yaml
+# Your personal data and sessions. None of this is ever committed.
 profile*.yaml
 !profile.example.yaml
-postings*.csv
+resume_facts*.yaml
+!resume_facts.example.yaml
+postings*.csv*
 !postings.example.csv
-browser-profiles/
-secrets/
-credentials*.json
-token*.json
+resumes/
 *.pdf
 *.docx
 *.doc
-resumes/
 logs/
+browser-profiles/
+secrets/
+client_secret*.json
+credentials*.json
+token*.json
 .env
+.claude/
 
-# Python
-__pycache__/
-*.pyc
+# Built or downloaded on your computer
 .venv/
 venv/
+__pycache__/
+*.pyc
 .pytest_cache/
 *.egg-info/
+widget/build/
+.DS_Store

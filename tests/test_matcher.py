@@ -96,3 +96,34 @@ def test_secret_keys_refused(tmp_path):
     except ProfileError:
         return
     raise AssertionError("a password key should be refused")
+
+
+def test_never_a_different_school_or_major():
+    from jobhelper.matcher import choose_option, plausible
+
+    school = ["University of Wisconsin at Madison"]
+    assert choose_option(school, ["American University", "University of Wisconsin"]) is None
+    assert choose_option(school, ["American University", "University of Wisconsin - Madison"]) == 1
+    assert not plausible(school, "American University")
+    assert not plausible(school, "Wisconsin Lutheran College")
+    assert not plausible(["Computer Science"], "Psychology")
+    assert plausible(["Master of Science"], "Master's Degree")
+
+
+def test_questions_about_a_degree(profile):
+    from jobhelper.matcher import rule_key
+
+    ask = lambda label: rule_key({"label": label, "kind": "combobox"}, profile)
+    assert ask("What year did you graduate from your most recent degree program?") == "edu.end"
+    assert ask("What is your major GPA for your most recent degree program?") == "edu.gpa"
+
+
+def test_discipline_and_most_recent(profile):
+    from jobhelper.matcher import rule_key
+    from jobhelper.planner import _entry_index
+
+    assert rule_key({"label": "Discipline", "kind": "combobox"}, profile) == "edu.field"
+    seen = __import__("collections").defaultdict(int)
+    _entry_index({"label": "End date year"}, "edu.end", seen)
+    label = "What year did you graduate from your most recent degree program?"
+    assert _entry_index({"label": label}, "edu.end", seen) == 0
